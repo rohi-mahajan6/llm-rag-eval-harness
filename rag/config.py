@@ -9,8 +9,8 @@ DEFAULT_EMBED_MODEL = "nomic-embed-text"
 
 # Chunk size and overlap are in words. The FAQ documents are 60-110 words, so most
 # documents become 2 chunks.
-CHUNK_WORDS = 60
-CHUNK_OVERLAP = 15
+CHUNK_WORDS = 10
+CHUNK_OVERLAP = 2
 TOP_K = 4
 SEED = 42
 
