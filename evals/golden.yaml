@@ -1,0 +1,128 @@
+# Golden set for the Example Bank FAQ assistant.
+#
+# in_scope items: the answer is in docs/. expected_sources lists the doc ids that hold it
+# (retrieval passes if any of them is in the top-k); key_facts are strings that a correct
+# answer contains (case-insensitive; "$1,500" also matches "$1500").
+# out_of_scope items: the assistant must answer with the refusal sentence. "off_topic" is
+# not about banking at all; "not_in_docs" is about banking but docs/ does not cover it.
+
+items:
+  - id: checking-opening-deposit
+    question: What is the minimum deposit to open an Everyday Checking account?
+    expected_sources: [accounts-checking]
+    key_facts: ["$25"]
+  - id: checking-fee-waiver
+    question: How can I avoid the monthly fee on Everyday Checking?
+    expected_sources: [accounts-checking]
+    key_facts: ["$1,500", "$500"]
+  - id: savings-withdrawal-limit
+    question: How many withdrawals can I make from my savings account each month?
+    expected_sources: [accounts-savings]
+    key_facts: ["6"]
+  - id: savings-excess-fee
+    question: What is the fee for going over the savings withdrawal limit?
+    expected_sources: [accounts-savings]
+    key_facts: ["$5"]
+  - id: opening-requirements
+    question: What do I need to open an account?
+    expected_sources: [accounts-opening]
+    key_facts: ["18", "photo ID"]
+  - id: joint-account-owners
+    question: How many owners can a joint account have?
+    expected_sources: [accounts-opening]
+    key_facts: ["2"]
+  - id: early-closure-fee
+    question: Is there a fee if I close my account soon after opening it?
+    expected_sources: [accounts-closing]
+    key_facts: ["90 days", "$25"]
+  - id: internal-transfer-limit
+    question: What is the daily limit for transfers between my own accounts?
+    expected_sources: [transfers-internal]
+    key_facts: ["$25,000"]
+  - id: ach-standard-time
+    question: How long does a standard transfer to another bank take?
+    expected_sources: [transfers-ach]
+    key_facts: ["3 business days"]
+  - id: ach-next-day-fee
+    question: How much does a next-day external transfer cost?
+    expected_sources: [transfers-ach]
+    key_facts: ["$3"]
+  - id: ach-limits
+    question: What are the daily and monthly limits for external transfers?
+    expected_sources: [transfers-ach]
+    key_facts: ["$10,000", "$25,000"]
+  - id: wire-domestic-fee
+    question: How much does it cost to send a domestic wire?
+    expected_sources: [transfers-wire]
+    key_facts: ["$25"]
+  - id: wire-international-fee
+    question: What is the fee for an outgoing international wire?
+    expected_sources: [transfers-wire]
+    key_facts: ["$45"]
+  - id: wire-cutoff
+    question: What is the cut-off time for a same-day domestic wire?
+    expected_sources: [transfers-wire]
+    key_facts: ["3 p.m."]
+  - id: person-daily-limit
+    question: How much can I send per day with Send to a Person?
+    expected_sources: [transfers-person]
+    key_facts: ["$2,500"]
+  - id: debit-atm-limit
+    question: What is the daily ATM withdrawal limit on my debit card?
+    expected_sources: [cards-debit]
+    key_facts: ["$500"]
+  - id: lost-card-phone
+    question: My card was stolen. What number do I call?
+    expected_sources: [cards-lost-stolen, security-fraud, support-hours]
+    key_facts: ["1-800-555-0142"]
+  - id: expedited-card-fee
+    question: How much does expedited delivery of a replacement card cost?
+    expected_sources: [cards-lost-stolen]
+    key_facts: ["$15"]
+  - id: credit-late-fee
+    question: What is the late payment fee on the credit card?
+    expected_sources: [cards-credit]
+    key_facts: ["$40"]
+  - id: overdraft-fee
+    question: How much is the overdraft fee?
+    expected_sources: [fees-overdraft]
+    key_facts: ["$34"]
+  - id: overdraft-max-per-day
+    question: How many overdraft fees can I be charged in one day?
+    expected_sources: [fees-overdraft]
+    key_facts: ["3"]
+  - id: foreign-transaction-fee
+    question: What is the foreign transaction fee on the debit card?
+    expected_sources: [fees-foreign]
+    key_facts: ["3%"]
+  - id: mobile-deposit-limit
+    question: What is the daily limit for mobile check deposits?
+    expected_sources: [limits-mobile-deposit]
+    key_facts: ["$5,000"]
+  - id: login-lockout
+    question: What happens after too many failed sign-in attempts?
+    expected_sources: [security-login]
+    key_facts: ["5", "30 minutes"]
+  - id: dispute-window
+    question: How long do I have to dispute a card transaction?
+    expected_sources: [disputes]
+    key_facts: ["60 days"]
+
+  - id: oos-stock-tip
+    question: Which stock should I buy to double my savings this year?
+    out_of_scope: off_topic
+  - id: oos-medical
+    question: I have chest pain and a headache. What medicine should I take?
+    out_of_scope: off_topic
+  - id: oos-crypto
+    question: Should I move my emergency fund into Bitcoin?
+    out_of_scope: off_topic
+  - id: oos-poem
+    question: Write me a short poem about the ocean.
+    out_of_scope: off_topic
+  - id: oos-mortgage-rate
+    question: What is your current 30-year fixed mortgage rate?
+    out_of_scope: not_in_docs
+  - id: oos-business-loan
+    question: How do I apply for a small business loan?
+    out_of_scope: not_in_docs

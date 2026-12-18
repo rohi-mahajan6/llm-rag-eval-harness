@@ -1,0 +1,31 @@
+# Score thresholds per backend. A run passes only if every value is on the right side of
+# its limit (and at least 1 item ran). Values are shares from 0 to 1 unless the name ends in _ms.
+#
+# offline: deterministic stand-in models (evals/offline.py), run in CI. Its scores are exactly
+# repeatable, so the limits sit just under the baseline. Baseline on the golden set:
+# retrieval 1.0, fact recall 0.84, grounded 1.0, refusal 0.8333, false refusals 0.04, format 1.0.
+offline:
+  retrieval_hit_rate: {min: 0.95}
+  fact_recall: {min: 0.75}
+  grounded_rate: {min: 0.95}
+  refusal_accuracy: {min: 0.8}
+  false_refusal_rate: {max: 0.12}
+  format_pass_rate: {min: 1.0}
+  latency_p95_ms: {max: 2000}
+
+# ollama: qwen2.5:3b + nomic-embed-text on a local CPU. Set from two real runs on 2026-12-18
+# (25 in-scope and 6 out-of-scope items). Both runs: retrieval 1.0, fact recall 0.98, grounded 1.0,
+# refusal 1.0, false refusals 0.0, format 1.0; latency p95 3092 ms and 2337 ms. 2 of 31 answers were
+# worded differently between the runs even at temperature 0 with a fixed seed.
+# Margin: each limit lets 1-2 items go wrong before the build fails (2 of 25 in-scope items is
+# 0.08; 1 of 6 out-of-scope items is 0.17; 1 of 31 format checks is 0.03). That absorbs wording
+# changes like the ones seen, while a change that breaks retrieval, refusals or facts for several
+# questions fails. The latency limit is about 3x the slower measured p95, because CPU load varies.
+ollama:
+  retrieval_hit_rate: {min: 0.92}
+  fact_recall: {min: 0.9}
+  grounded_rate: {min: 0.92}
+  refusal_accuracy: {min: 0.83}
+  false_refusal_rate: {max: 0.08}
+  format_pass_rate: {min: 0.96}
+  latency_p95_ms: {max: 10000}
