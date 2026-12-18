@@ -1,0 +1,119 @@
+name: CI
+
+# Unit tests and the offline eval on every push to main, every pull request and on manual
+# dispatch. The offline eval uses deterministic stand-ins for the two models (evals/offline.py),
+# so CI never downloads an Ollama model; the real-model eval is a local step (see README).
+# The score page is deployed to GitHub Pages from main only.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install --no-deps -r requirements-dev.txt
+
+      # No Ollama here: tests that need it skip themselves, everything else uses fakes
+      - name: Run pytest
+        run: python -m pytest --junitxml=reports/pytest.xml
+
+      # always(): the summary shows on failed runs too; it fails the job if 0 tests ran
+      - name: Test summary
+        if: ${{ always() }}
+        run: >-
+          python scripts/test-summary.py --title "Unit tests (pytest, Python 3.12)"
+          --suite "unit tests=reports/pytest.xml"
+
+      - name: Upload test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: reports/
+          if-no-files-found: error
+          retention-days: 30
+
+  eval:
+    name: Eval (offline backend, threshold gate)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install pinned dependencies
+        run: python -m pip install --no-deps -r requirements.txt
+
+      # Exits 1 when any metric is outside its threshold in evals/thresholds.yaml
+      - name: Run the golden set through POST /ask
+        run: python -m evals.run --backend offline --out reports
+
+      # always(): also fails the job if the report is missing or 0 items ran
+      - name: Eval summary
+        if: ${{ always() }}
+        run: python -m evals.summary reports/eval-offline.json
+
+      - name: Upload eval reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-reports
+          path: reports/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build the score page
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        run: python -m evals.site --reports reports --out site
+
+      - name: Upload the score page for Pages
+        if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy:
+    name: Deploy score page to GitHub Pages
+    needs: [unit-tests, eval]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
