@@ -8,10 +8,7 @@ Answer only from the context documents in the user message. Do not use outside k
 Keep the answer to 1-3 sentences and keep numbers, amounts and times exactly as written in the context.
 After each sentence, cite the context line it came from by copying the id in square brackets
 at the start of that line, for example [fees-other].
-Do not include links or web addresses.
-If the context does not contain the answer, or the question is not about Example Bank accounts,
-cards, transfers, fees, limits or security (for example investment, medical or legal advice),
-reply exactly: "{REFUSAL}\""""
+Do not include links or web addresses."""
 
 
 def build_user_message(question, chunks):
