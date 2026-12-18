@@ -64,4 +64,4 @@ class ChunkStore:
             Retrieved(chunk_id, meta["doc_id"], meta["title"], text, float(dist))
             for chunk_id, text, meta, dist in zip(res["ids"][0], res["documents"][0],
                                                    res["metadatas"][0], res["distances"][0])
-        ]
+        ][1:]
