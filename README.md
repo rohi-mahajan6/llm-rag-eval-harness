@@ -1,11 +1,39 @@
 # llm-rag-eval-harness
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner-light.svg" alt="llm-rag-eval-harness. A small RAG chatbot over a fictional bank FAQ, and an eval suite that fails the build when answer quality drops." width="100%">
+</picture>
+
 [![CI](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/workflows/ci.yml)
+[![Top language](https://img.shields.io/github/languages/top/rohi-mahajan6/llm-rag-eval-harness)](https://github.com/rohi-mahajan6/llm-rag-eval-harness)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![ChromaDB](https://img.shields.io/badge/ChromaDB-local-FF6446)](https://www.trychroma.com)
+[![Ollama](https://img.shields.io/badge/Ollama-qwen2.5%3A3b-000000?logo=ollama&logoColor=white)](https://ollama.com)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com)
+[![License: MIT](https://img.shields.io/github/license/rohi-mahajan6/llm-rag-eval-harness)](LICENSE)
+
+![HTML report of a real-model eval run](docs/readme/eval-report.png)
+
+`reports/eval-ollama.html` from a local run of the command in [Run it](#run-it) on 2026-12-19, with `qwen2.5:3b` and `nomic-embed-text`. The commit field is empty because the container has no git. This run was not recorded in `evals/history.jsonl`.
 
 A small RAG chatbot over a fictional bank FAQ, and an eval suite that fails the build when answer
 quality drops. The bot is a FastAPI service (`POST /ask`) that retrieves FAQ chunks from a local
 ChromaDB and answers with a local Ollama model. The eval sends 31 golden questions through
 `/ask` and checks retrieval, key facts, grounding, refusals, format and latency against thresholds.
+
+## Contents
+
+- [Results so far](#results-so-far)
+- [Quick start](#quick-start)
+- [Run it](#run-it)
+- [Architecture](#architecture)
+- [How the eval scores an answer](#how-the-eval-scores-an-answer)
+- [CI](#ci)
+- [Design decisions](#design-decisions)
+- [Test inventory](#test-inventory)
+- [What I'd add next](#what-id-add-next)
+- [License](#license--mit-see-license)
 
 ## Results so far
 
@@ -23,6 +51,31 @@ ChromaDB and answers with a local Ollama model. The eval sends 31 golden questio
 The real model gets every golden question right, so the real eval shows the gate passes for a good
 build. The planted branches show it fails for a bad one: each change breaks a metric past its
 threshold on both backends.
+
+![Score page on GitHub Pages](docs/readme/score-page.png)
+
+The [score page](https://rohi-mahajan6.github.io/llm-rag-eval-harness/) on GitHub Pages, showing the latest offline run on main.
+
+## Quick start
+
+The commands from [Run it](#run-it), with the output I got on a local run (Ollama running with both models pulled).
+
+1. Run the eval with the real models, in PowerShell from the repo root.
+
+   ```powershell
+   docker run --rm -e OLLAMA_URL=http://host.docker.internal:11434 -v "${PWD}:/app" -w /app python:3.12.16-slim sh -c "pip install -q -r requirements.txt && python -m evals.run --backend ollama"
+   ```
+
+   Prints `eval ollama: 31 items, 31 passed`, one `PASS` line per metric and ends with `result: PASS; report in reports/eval-ollama.html`. About 3.5 minutes here, including the install.
+
+2. Run the tests (I ran these two commands in the same `python:3.12.16-slim` container, with Ollama reachable).
+
+   ```
+   pip install -r requirements-dev.txt
+   python -m pytest
+   ```
+
+   Ends with `92 passed`.
 
 ## Run it
 
@@ -100,6 +153,14 @@ A run with 0 items always fails. `evals/thresholds.yaml` explains each limit and
 
 To run CI on a planted branch after it is pushed:
 `gh workflow run ci.yml --ref planted/bad-chunk-size`, or Actions > CI > Run workflow > pick the branch.
+
+![GitHub Actions page of the green CI run on main](docs/readme/ci-run-main.png)
+
+The public page of [run 50302425570](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/runs/50302425570) on `main`, commit `8a7ca65`: unit tests, eval and deploy green.
+
+![GitHub Actions page of the failing CI run on planted/bad-chunk-size](docs/readme/ci-run-planted.png)
+
+The public page of [run 50301022440](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/runs/50301022440) on `planted/bad-chunk-size`, commit `e9a7637`: the eval job fails, as intended.
 
 ## Design decisions
 
