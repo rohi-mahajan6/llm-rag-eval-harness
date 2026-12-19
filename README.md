@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
-  <img src="docs/readme/banner-light.svg" alt="llm-rag-eval-harness. A small RAG chatbot over a fictional bank FAQ, and an eval suite that fails the build when answer quality drops." width="100%">
+  <img src="docs/readme/banner-light.svg" alt="llm-rag-eval-harness. A RAG chatbot over a bank FAQ and an eval suite that fails the build when quality drops" width="100%">
 </picture>
 
 [![CI](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/rohi-mahajan6/llm-rag-eval-harness/actions/workflows/ci.yml)
